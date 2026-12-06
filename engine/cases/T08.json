@@ -1,0 +1,1 @@
+{"case":"T08","expected":{"charge_pence":450000,"excess_pence":1000000,"tapered_aa_pence":4000000},"inputs":{"adjusted_income_pence":30000000,"contributions_pence":5000000,"threshold_income_pence":21000000},"kind":"pension_aa","source":"tests/test-suite-2026-27.md T08 (adjusted income £300,000; threshold income £210,000; contributions £50,000)"}

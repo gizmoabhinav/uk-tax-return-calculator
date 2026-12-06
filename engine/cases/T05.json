@@ -1,0 +1,1 @@
+{"case":"T05","expected":{"dividend_tax_pence":220376,"income_tax_pence":648600,"total_tax_pence":868976},"inputs":{"dividends_pence":1000000,"non_savings_pence":4500000,"savings_pence":0},"kind":"income","source":"tests/test-suite-2026-27.md T05 (salary £45,000; dividends £10,000)"}

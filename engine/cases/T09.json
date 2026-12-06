@@ -1,0 +1,1 @@
+{"case":"T09","expected":{"charge_pence":200000,"excess_pence":500000,"mpaa_pence":1000000},"inputs":{"contributions_pence":1500000,"flexibly_accessed":true,"total_income_pence":6000000},"kind":"pension_mpaa","source":"tests/test-suite-2026-27.md T09 (salary £60,000; flexibly accessed; contributions £15,000)"}

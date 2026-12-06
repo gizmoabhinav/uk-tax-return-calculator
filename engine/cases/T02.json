@@ -1,0 +1,1 @@
+{"case":"T02","expected":{"dividend_tax_pence":0,"income_tax_pence":148600,"savings_tax_pence":40000,"total_tax_pence":188600},"inputs":{"dividends_pence":0,"non_savings_pence":2000000,"savings_pence":300000},"kind":"income","source":"tests/test-suite-2026-27.md T02 (salary £20,000; savings interest £3,000)"}

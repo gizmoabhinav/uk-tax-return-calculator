@@ -141,9 +141,8 @@ Inputs: salary £60,000; Gift Aid donations £1,000 (net).
 - Taxable income 47,430. With Gift Aid: 38,950 at 20% = £7,790.00;
   8,480 at 40% = £3,392.00. **Total tax £11,182.00.**
   (Without Gift Aid: £11,432.00. Relief £250.00.)
-- Source: figures sheet §1; Gift Aid rule ITA 2007 s414 — TO VERIFY
-  against a primary GOV.UK read before the engine uses it.
-  Status: WORKED, rule TO VERIFY.
+- Source: figures sheet §1; Gift Aid rule ITA 2007 s414 — VERIFIED via
+  HS342 (figures sheet v1.1). Status: WORKED.
 
 ### T11 — Full stack: income → savings → dividends → CGT (scenario 19)
 
@@ -281,7 +280,7 @@ refuse this scenario cleanly, not compute it. Status: OUT OF SCOPE.
 
 - 23 scenarios mapped; 27 test cases (T01–T27).
 - **11 scenarios have worked numbers:** 1, 2 (partial), 3, 4, 5, 14, 15,
-  16 (rule to verify), 17, 19, 20 (basis to verify).
+  16, 17, 19, 20 (basis to verify).
 - **12 scenarios are shaped, awaiting their module:** 6, 7, 8, 9, 10, 11,
   12, 13, 18 (two cases), 21, 22 (guidance only), 23 (out of scope).
 - V1 ships when every V1 case passes: T01–T14. A shaped case never
@@ -291,7 +290,6 @@ refuse this scenario cleanly, not compute it. Status: OUT OF SCOPE.
 
 | Item | Blocks | Owner |
 | --- | --- | --- |
-| Gift Aid rule (ITA 2007 s414) | T10's rule | Perry — primary GOV.UK read |
 | Payments-on-account basis (CGT / student loan / HICBC treatment) | T12's basis | Perry — HMRC guidance read |
 | RSU reporting route (PAYE vs SA102) | T13's route | Perry |
 | Student loan thresholds (Plan 1/2/4, postgraduate) | T15 | Tax SME or Perry |

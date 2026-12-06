@@ -1,0 +1,1 @@
+{"case":"T04","expected":{"income_tax_pence":3343200,"personal_allowance_pence":757000,"total_tax_pence":3343200},"inputs":{"adjusted_net_income_pence":11000000,"dividends_pence":0,"non_savings_pence":11000000,"savings_pence":0},"kind":"income","source":"tests/test-suite-2026-27.md T04 (salary £110,000 = adjusted net income; PA taper)"}
