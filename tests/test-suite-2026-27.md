@@ -20,6 +20,11 @@ fails.
   nearest penny; components summed. (Engine rule to be confirmed in the
   spec — if HMRC rounds differently, the cases change, not the engine's
   arithmetic.)
+- Nil-rate bands occupy band space: the Personal Savings Allowance and
+  the dividend allowance are 0% bands, not deductions. Income covered
+  by them still counts as taxable income and uses up the basic (or
+  higher) rate band. (LITRG; ITA 2007 s12B.) A case that deducts a
+  nil-rate band before stacking is wrong — corrected in T11, 6 Dec 2026.
 - All cases use tax year 2026/27 figures from the figures sheet unless
   stated otherwise. England/Wales/Northern Ireland rates unless a case
   says Scotland.
@@ -98,11 +103,14 @@ Four cases, all from the verified spec — not re-worked here:
 
 Inputs: salary £40,000; share gains £8,000; brought-forward losses
 £2,000; no current-year losses.
-- Salary taxable £27,430 at 20% = £6,486.00. Basic band remaining
+- Salary taxable £27,430 at 20% = £5,486.00. Basic band remaining
   £10,270.
 - Net gains 8,000 − 2,000 = £6,000. Less AEA £3,000 → taxable £3,000.
   All inside the remaining basic band → 18% = **£540.00**.
-- **Total tax £7,026.00.**
+- **Total tax £6,026.00.**
+- Corrected 6 Dec 2026: the suite first stated the salary tax as
+  £6,486.00 — 27,430 × 20% is £5,486.00. The engine caught it; the
+  case is corrected, not the engine.
 - Loss order per spec §6: current-year losses first, then
   brought-forward. Source: figures sheet §5; spec §6. Status: WORKED.
 
@@ -143,14 +151,21 @@ Inputs: salary £50,000; savings interest £2,000; dividends £3,000;
 share gain £5,000.
 - Salary taxable: 50,000 − 12,570 = £37,430 at 20% = **£7,486.00**.
   Basic band remaining: £270.
-- Savings: total taxable income 42,430 → higher rate → PSA £500.
-  Taxable interest £1,500. £270 at 20% = £54.00; £1,230 at 40% =
-  £492.00. Savings tax **£546.00**.
+- Savings: total taxable income 42,430 → higher rate → PSA £500. The
+  PSA is a nil-rate band, not a deduction: it occupies band space.
+  Savings £2,000 sits at £37,430–£39,430 in the stack: £270 inside the
+  basic band and £230 above it are covered by the PSA at 0%; the
+  remaining £1,500 is above the band at 40% = £600.00. Savings tax
+  **£600.00**.
 - Dividends: allowance £500 at 0%. Remaining £2,500, all above the
   basic band, at 35.75% = **£893.75**.
 - CGT: gain £5,000 less AEA £3,000 = £2,000 taxable. Total taxable
   income £42,430 is above the basic band, so all at 24% = **£480.00**.
-- **Total tax £9,405.75.**
+- **Total tax £9,459.75.**
+- Corrected 6 Dec 2026: the suite first deducted the PSA before
+  stacking (£546.00 savings tax, £9,405.75 total). Nil-rate bands
+  occupy band space, so the correct savings tax is £600.00. The
+  engine caught it; the case is corrected, not the engine.
 - Source: figures sheet §1, §3, §4, §5. Status: WORKED.
 
 ### T12 — Payments on account + balancing payment (scenario 20)
