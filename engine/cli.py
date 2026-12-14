@@ -83,7 +83,8 @@ def validate_case(case):
                          "dividends_pence", "gains_pence",
                          "losses_in_year_pence", "losses_brought_forward_pence",
                          "adjusted_net_income_pence",
-                         "tax_free_lump_sum_pence"):
+                         "tax_free_lump_sum_pence",
+                         "gift_aid_donations_net_pence"):
                 if name in inputs:
                     _check_pence(inputs[name], name)
         elif kind == "cgt_tax":

@@ -1,12 +1,12 @@
 """Verified figures library — tax year 2026/27 (6 April 2026 – 5 April 2027).
 
-Source: docs/uk-tax-figures-sheet-2026-27.md, DRAFT v1, 6 Dec 2026.
+Source: docs/uk-tax-figures-sheet-2026-27.md, v1.1, 6 Dec 2026.
 Every figure here is VERIFIED against a primary GOV.UK / HMRC source named
 in the sheet. Money is integer pence. Rates are Decimal fractions.
 
-EXCLUDED on purpose (figures sheet §9 — flagged TO VERIFY, not folded in):
-Gift Aid band extension, HICBC threshold/taper, 60-day CGT property
-reporting, chattels £6,000 limit. The engine must not compute against them.
+V1.1 items: Gift Aid band extension is implemented (ITA 2007 s414; HS342).
+HICBC, 60-day CGT property reporting and chattels are verified in sheet
+v1.1 but not yet computed by this engine.
 
 The 2024/25 CGT rate split comes from the verified CGT spec v1.1 §8.1
 (primary source GOV.UK "Capital Gains Tax rates and allowances", A13) and
@@ -27,6 +27,10 @@ HIGHER_THRESHOLD_TOTAL_PENCE = 12_514_000        # £125,140 total income
 RATE_BASIC = Decimal("0.20")
 RATE_HIGHER = Decimal("0.40")
 RATE_ADDITIONAL = Decimal("0.45")
+# Gift Aid (sheet §1, HS342): net donations gross up x100/80; basic and
+# higher bands extend by the gross amount; gross also reduces ANI.
+GIFT_AID_GROSS_NUMERATOR = Decimal(100)
+GIFT_AID_GROSS_DENOMINATOR = Decimal(80)
 
 # --- Savings income (figures sheet §3) ---
 STARTING_RATE_MAX_PENCE = 500_000               # £5,000 at 0%
@@ -85,5 +89,6 @@ def figures_json():
         "min_tapered_aa_pence": MIN_TAPERED_AA_PENCE,
         "mpaa_pence": MPAA_PENCE,
         "lump_sum_allowance_pence": LUMP_SUM_ALLOWANCE_PENCE,
-        "source": "docs/uk-tax-figures-sheet-2026-27.md v1 (VERIFIED figures only)",
+        "gift_aid_gross_up": "100/80",
+        "source": "docs/uk-tax-figures-sheet-2026-27.md v1.1 (VERIFIED figures only)",
     }

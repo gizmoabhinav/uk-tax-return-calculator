@@ -16,8 +16,8 @@ Rounding: each rate-slice is rounded to whole pence, half up, then summed
 (the test suite's T05 implies per-slice rounding: £512.775 + £1,690.975
 = £512.78 + £1,690.98).
 
-Out of scope: Gift Aid, HICBC, student loans, payments on account (no
-verified rule in the figures sheet or spec — those cases are NOT RUN).
+Gift Aid is implemented (sheet v1.1 §1; ITA 2007 s414; HS342).
+Out of scope: HICBC, student loans, payments on account.
 Scotland rates are not implemented (figures sheet §2 is context only).
 """
 
@@ -34,6 +34,7 @@ from figures_2026_27 import (
     ANNUAL_ALLOWANCE_PENCE, TAPER_THRESHOLD_INCOME_PENCE,
     TAPER_ADJUSTED_INCOME_PENCE, MIN_TAPERED_AA_PENCE, MPAA_PENCE,
     LUMP_SUM_ALLOWANCE_PENCE,
+    GIFT_AID_GROSS_NUMERATOR, GIFT_AID_GROSS_DENOMINATOR,
 )
 
 getcontext().prec = 28
@@ -73,7 +74,8 @@ def marginal_rate(total_income_pence):
     return RATE_BASIC
 
 
-def _tax_slices(amount_pence, band_used_pence, pa_pence, rates):
+def _tax_slices(amount_pence, band_used_pence, pa_pence, rates,
+                band_extension_pence=0):
     """Tax one slice of income by walking the bands from band_used.
 
     rates: (basic, higher, additional) as Decimals.
@@ -84,10 +86,12 @@ def _tax_slices(amount_pence, band_used_pence, pa_pence, rates):
     used = _dec(band_used_pence)
     pa = _dec(pa_pence)
     tax = 0
-    basic_cap = max(ZERO, _dec(BASIC_RATE_BAND_PENCE) - used)
+    basic_band = _dec(BASIC_RATE_BAND_PENCE) + _dec(band_extension_pence)
+    basic_cap = max(ZERO, basic_band - used)
     higher_cap = max(
         ZERO,
-        (_dec(HIGHER_THRESHOLD_TOTAL_PENCE) - pa) - max(used, _dec(BASIC_RATE_BAND_PENCE)),
+        (_dec(HIGHER_THRESHOLD_TOTAL_PENCE) - pa
+         + _dec(band_extension_pence)) - max(used, basic_band),
     )
     for cap, rate in ((basic_cap, rates[0]), (higher_cap, rates[1]),
                       (None, rates[2])):
@@ -108,7 +112,9 @@ def compute_income_tax(inputs):
       non_savings_pence, savings_pence, dividends_pence,
       gains_pence (default 0), losses_in_year_pence (default 0),
       losses_brought_forward_pence (default 0),
-      adjusted_net_income_pence (optional; defaults to total income),
+      gift_aid_donations_net_pence (default 0),
+      adjusted_net_income_pence (optional; defaults to total income
+        less grossed-up Gift Aid),
       tax_free_lump_sum_pence (optional; must be within the allowance).
     Returns a breakdown dict, all money in integer pence.
     """
@@ -118,10 +124,12 @@ def compute_income_tax(inputs):
     gains = int(inputs.get("gains_pence", 0))
     losses_iy = int(inputs.get("losses_in_year_pence", 0))
     losses_bf = int(inputs.get("losses_brought_forward_pence", 0))
+    gift_aid_net = int(inputs.get("gift_aid_donations_net_pence", 0))
     for name, value in (("non_savings", non_sav), ("savings", savings),
                         ("dividends", dividends), ("gains", gains),
                         ("losses_in_year", losses_iy),
-                        ("losses_brought_forward", losses_bf)):
+                        ("losses_brought_forward", losses_bf),
+                        ("gift_aid_donations_net", gift_aid_net)):
         if value < 0:
             raise EngineError("%s must not be negative: %s" % (name, value))
 
@@ -131,15 +139,20 @@ def compute_income_tax(inputs):
             "tax-free lump sum %d exceeds the £268,275 allowance — excess "
             "treatment is out of scope for the skeleton" % lump)
 
+    gift_aid_gross = _round_pence(
+        _dec(gift_aid_net) * GIFT_AID_GROSS_NUMERATOR
+        / GIFT_AID_GROSS_DENOMINATOR)
     total_income = non_sav + savings + dividends
-    ani = int(inputs.get("adjusted_net_income_pence", total_income))
+    ani = int(inputs.get("adjusted_net_income_pence",
+                         max(0, total_income - gift_aid_gross)))
     pa = personal_allowance(ani)
 
     # --- Non-savings income: PA first, then 20/40/45 ---
     unused_pa = max(0, pa - non_sav)
     taxable_non_sav = max(0, non_sav - pa)
     income_tax, band_used = _tax_slices(
-        taxable_non_sav, 0, pa, (RATE_BASIC, RATE_HIGHER, RATE_ADDITIONAL))
+        taxable_non_sav, 0, pa, (RATE_BASIC, RATE_HIGHER, RATE_ADDITIONAL),
+        gift_aid_gross)
 
     # --- Savings: unused PA, then starting rate, then PSA, then rates ---
     savings_after_pa = max(0, savings - unused_pa)
@@ -151,9 +164,9 @@ def compute_income_tax(inputs):
     # PSA size: determined by total taxable income, ignoring the PSA and
     # dividend allowance themselves (ITA 2007 s12B).
     band_test = taxable_non_sav + savings_after_pa + dividends
-    if band_test > HIGHER_THRESHOLD_TOTAL_PENCE - pa:
+    if band_test > HIGHER_THRESHOLD_TOTAL_PENCE - pa + gift_aid_gross:
         psa_amount = PSA_ADDITIONAL_PENCE
-    elif band_test > BASIC_RATE_BAND_PENCE:
+    elif band_test > BASIC_RATE_BAND_PENCE + gift_aid_gross:
         psa_amount = PSA_HIGHER_PENCE
     else:
         psa_amount = PSA_BASIC_PENCE
@@ -162,14 +175,15 @@ def compute_income_tax(inputs):
     savings_tax, _ = _tax_slices(
         taxable_savings,
         taxable_non_sav + sr_amount + psa_used, pa,
-        (RATE_BASIC, RATE_HIGHER, RATE_ADDITIONAL))
+        (RATE_BASIC, RATE_HIGHER, RATE_ADDITIONAL), gift_aid_gross)
 
     # --- Dividends: £500 allowance at 0% (occupies band), then rates ---
     div_band_used = taxable_non_sav + savings_after_pa
     allowance_used = min(dividends, DIVIDEND_ALLOWANCE_PENCE)
     taxable_divs = dividends - allowance_used
     dividend_tax, _ = _tax_slices(
-        taxable_divs, div_band_used + allowance_used, pa, DIVIDEND_RATES)
+        taxable_divs, div_band_used + allowance_used, pa, DIVIDEND_RATES,
+        gift_aid_gross)
 
     # --- CGT: in-year losses, then b/f losses (down to the AEA), then AEA ---
     net_gains = gains - losses_iy
@@ -180,7 +194,8 @@ def compute_income_tax(inputs):
         taxable_gains = max(0, net_gains - bf_used - AEA_INDIVIDUAL_PENCE)
     # Total taxable income (nil-rate slices still count) consumes the band.
     total_taxable = taxable_non_sav + savings_after_pa + dividends
-    remaining_band = max(0, BASIC_RATE_BAND_PENCE - total_taxable)
+    remaining_band = max(
+        0, BASIC_RATE_BAND_PENCE + gift_aid_gross - total_taxable)
     cgt_tax = 0
     if taxable_gains > 0:
         low_part = min(taxable_gains, remaining_band)
@@ -191,6 +206,8 @@ def compute_income_tax(inputs):
     total_tax = income_tax + savings_tax + dividend_tax + cgt_tax
     return {
         "personal_allowance_pence": pa,
+        "gift_aid_gross_pence": gift_aid_gross,
+        "basic_rate_band_pence": BASIC_RATE_BAND_PENCE + gift_aid_gross,
         "taxable_non_savings_pence": taxable_non_sav,
         "income_tax_pence": income_tax,
         "savings_tax_pence": savings_tax,

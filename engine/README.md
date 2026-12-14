@@ -1,6 +1,6 @@
 # Engine skeleton — UK tax return calculator
 
-**Status: Sprint 1 skeleton, 6 Dec 2026.** The deterministic core: the code
+**Status: Sprint 2, 14 Dec 2026.** The deterministic core: the code
 that computes. Python 3, standard library only, `Decimal` arithmetic in
 pence — never floats.
 
@@ -32,9 +32,9 @@ python3 run_tests.py        # exit 0 when every runnable case passes
 
 The harness runs each case through `cli.py` (the real JSON interface, not
 an import shortcut) and compares only the fields the case's expected block
-names. Current result: **15 PASS, 0 FAIL, 2 NOT RUN** — both NOT RUNs are
-cases whose rule is not yet in the engine (T10 Gift Aid, T12 payments on
-account), not failures. The first run caught two errors in the test suite's
+names. Current result: **16 PASS, 0 FAIL, 1 NOT RUN** — the NOT RUN is
+T12 payments on account, whose basis is not yet verified, not a failure.
+T10 Gift Aid now runs (figures library v1.1, 14 Dec 2026). The first run caught two errors in the test suite's
 own hand-worked numbers (T07, T11) — both were corrected in the suite,
 not the engine (see `TEST-REPORT.md`).
 
@@ -70,10 +70,10 @@ python3 cli.py --figures             # the verified figures library
   crypto, rental, self-employment, partnership, foreign, trusts,
   residence/split year, non-resident, penalties, deceased estates) —
   shaped in the test suite with no worked numbers.
-- **The 4 v1.1 figures-sheet items** (Gift Aid, HICBC, 60-day CGT property
-  reporting, chattels) — verified and folded into the sheet v1.1, but the
-  engine's figures library is still v1, so the engine does not compute
-  against them yet. T10 awaits the library update; T12 awaits a verified
+- **Three of the 4 v1.1 figures-sheet items** (HICBC, 60-day CGT property
+  reporting, chattels) — verified in sheet v1.1 but not yet computed.
+  Gift Aid is implemented (gross-up ×100/80, band extension, ANI
+  reduction; T10 passes at £11,182.00). T12 awaits a verified
   payments-on-account basis.
 - **Scotland rates** (figures sheet §2 is context only), corporate
   actions (splits, rights, distributions), FX conversion, multi-bucket
