@@ -146,17 +146,17 @@ def main():
     lines.append("- T06a disposal 2 and T06b carry documented scaffolding "
                  "(dates, prices, opening pool) where the spec gives "
                  "quantities only — see the case files.")
-    lines.append("- T07: the test suite's expected income tax is wrong — it "
-                 "states £27,430 at 20% = £6,486.00, but 27,430 × 20% = "
+    lines.append("- T07: the test suite's expected income tax was wrong — it "
+                 "stated £27,430 at 20% = £6,486.00, but 27,430 × 20% = "
                  "£5,486.00. Correct total is £6,026.00, not £7,026.00. "
-                 "The case needs correcting, not the engine.")
+                 "The case was corrected, not the engine.")
     lines.append("- T11: the engine follows the verified rule (nil-rate bands "
                  "occupy band space — LITRG; ITA 2007 s12B); the test "
                  "suite's T11 applied the PSA as a deduction before "
-                 "stacking, so it taxes £270 at 20% that the PSA covers "
-                 "at 0% and leaves only £1,230 at 40%. Correct savings "
+                 "stacking, so it taxed £270 at 20% that the PSA covers "
+                 "at 0% and left only £1,230 at 40%. Correct savings "
                  "tax is £600.00 (all £1,500 above the band at 40%) and "
-                 "correct total £9,459.75. The case needs correcting, not "
+                 "correct total £9,459.75. The case was corrected, not "
                  "the engine.")
     lines.append("")
     REPORT.write_text("\n".join(lines))
