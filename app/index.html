@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UK Tax Calculator 2026/27 — test build</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1a1a1a}
+h1{font-size:1.5rem} h2{font-size:1.1rem;margin-top:2rem}
+label{display:block;margin:.6rem 0} input[type=number]{width:10rem;padding:.35rem}
+table{border-collapse:collapse;width:100%} td{border-bottom:1px solid #ddd;padding:.35rem 0}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.total{font-size:1.8rem;font-weight:700} .note{color:#555;font-size:.9rem}
+#error{color:#b00020}
+</style></head><body>
+<h1>UK Tax Calculator 2026/27</h1>
+<p class="note">Test build. Everything is calculated in your browser — nothing
+you type leaves this page. England, Wales and Northern Ireland rates.
+This is a calculator, not tax advice, and it does not file anything.</p>
+
+<h2>1 · Gather</h2>
+<p class="note">Pre-filled with test case T11 (salary £50,000, savings £2,000,
+dividends £3,000, gain £5,000 — expected total £9,459.75).</p>
+<label>Employment / pension / other non-savings income (£)
+<input type="number" id="nonSav" value="50000" min="0" step="0.01"></label>
+<label>Savings interest (£) <input type="number" id="savings" value="2000" min="0" step="0.01"></label>
+<label>Dividends (£) <input type="number" id="dividends" value="3000" min="0" step="0.01"></label>
+<label>Capital gains before losses (£) <input type="number" id="gains" value="5000" min="0" step="0.01"></label>
+<label>Capital losses this year (£) <input type="number" id="lossesIy" value="0" min="0" step="0.01"></label>
+<label>Capital losses brought forward (£) <input type="number" id="lossesBf" value="0" min="0" step="0.01"></label>
+<label>Gift Aid donations, net amount paid (£) <input type="number" id="giftAid" value="0" min="0" step="0.01"></label>
+
+<h2>2 · Questions</h2>
+<p class="note">Tick anything that applies. These are flagged, not computed —
+the total below will not include them.</p>
+<label><input type="checkbox" data-flag="Scottish tax rates"> I pay Scottish rates</label>
+<label><input type="checkbox" data-flag="Student loan repayments"> Student loan</label>
+<label><input type="checkbox" data-flag="High Income Child Benefit Charge"> Child Benefit and income over £60,000</label>
+<label><input type="checkbox" data-flag="Rental / self-employment / foreign income"> Rental, self-employment or foreign income</label>
+<label><input type="checkbox" data-flag="Payments on account"> Payments on account</label>
+
+<h2>3 · Review</h2>
+<p>Total tax due<br><span class="total" id="total">—</span></p>
+<table id="evidence"></table>
+<p id="flags" class="note"></p><p id="error"></p>
+
+<h2>4 · File</h2>
+<p class="note">Guided only in this build: use the evidence figures above when
+completing your Self Assessment return. The per-box filing pack is Sprint 3
+work; no box numbers are shown until they are verified against HMRC's forms.</p>
+<script src="app.js"></script>
+</body></html>
